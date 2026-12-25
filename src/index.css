@@ -1,0 +1,392 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Hugs & Mugs Official Palette (HEX variables for direct CSS usage) */
+    --color-slate: #373f44;       /* Header, footer, chalkboards */
+    --color-navy: #273044;        /* Feature sections (doors & counter) */
+    --color-cream: #f6efe4;       /* Main warm background */
+    --color-coffee: #3b1d14;      /* Headings & primary text on cream */
+    --color-brick: #9c4e1b;       /* Main buttons & warm accents */
+    --color-brick-hover: #824015; /* Deepened brick hover/active state */
+    --color-wood: #916845;        /* Borders, chalkboard & gallery frames */
+    --color-amber: #d0ab66;       /* Highlights on deep navy ONLY */
+
+    /* Supporting Warm Neutrals */
+    --color-cream-soft: #fcf8f2;
+    --color-cream-muted: #ede3d3;
+    --color-coffee-muted: #5c4034;
+    --color-wood-hairline: #d7c3ae;
+
+    /* Functional Indicators */
+    --color-veg: #2e6f40;
+    --color-nonveg: #9e2a2b;
+    --color-whatsapp: #1e7e4a;
+
+    /*
+     * Space-separated RGB channels required by Tailwind v3 so opacity utilities
+     * (e.g. text-cream/85, bg-slate/95, border-wood/40) compile to valid CSS
+     * instead of dropping declarations and falling back to inherited dark text.
+     */
+    --rgb-slate: 55 63 68;
+    --rgb-navy: 39 48 68;
+    --rgb-cream: 246 239 228;
+    --rgb-cream-soft: 252 248 242;
+    --rgb-cream-muted: 237 227 211;
+    --rgb-coffee: 59 29 20;
+    --rgb-coffee-muted: 92 64 52;
+    --rgb-brick: 156 78 27;
+    --rgb-brick-hover: 130 64 21;
+    --rgb-wood: 145 104 69;
+    --rgb-wood-hairline: 215 195 174;
+    --rgb-amber: 208 171 102;
+    --rgb-veg: 46 111 64;
+    --rgb-nonveg: 158 42 43;
+    --rgb-whatsapp: 30 126 74;
+
+    /* Aliases kept in sync */
+    --color-linen: var(--color-cream);
+    --color-alabaster: var(--color-cream-soft);
+    --color-oat: var(--color-wood-hairline);
+    --color-sand: var(--color-cream-muted);
+    --color-charcoal: var(--color-slate);
+    --color-espresso: var(--color-navy);
+    --color-ink: var(--color-coffee);
+    --color-taupe: var(--color-coffee-muted);
+  }
+
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-coffee);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Accessible visible keyboard focus */
+  :focus-visible {
+    outline: 2px solid var(--color-brick);
+    outline-offset: 3px;
+  }
+
+  /* High-contrast white focus ring inside dark slate, navy & brick surfaces */
+  .bg-navy :focus-visible,
+  .bg-espresso :focus-visible,
+  .bg-slate :focus-visible,
+  .bg-charcoal :focus-visible,
+  .bg-brick :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+}
+
+@layer utilities {
+  .tabular-nums-lining {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Thin striped awning edge inspired by the outdoor awning (use 1–2x max) */
+  .awning-stripe-rule {
+    height: 6px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-slate) 0px,
+      var(--color-slate) 16px,
+      var(--color-cream) 16px,
+      var(--color-cream) 32px
+    );
+  }
+
+  /* Subtle recessed panelled frame echoing the cafe doors and navy counter */
+  .navy-panel-frame {
+    border: 1px solid rgba(208, 171, 102, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(246, 239, 228, 0.08);
+  }
+
+  /* Wooden-framed chalkboard menu heading (white text scoped strictly inside dark board) */
+  .chalkboard-heading {
+    background-color: var(--color-slate);
+    color: #ffffff;
+    border: 2px solid var(--color-wood);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px -8px rgba(59, 29, 20, 0.22);
+  }
+
+  .chalkboard-heading h2,
+  .chalkboard-heading h3 {
+    color: #ffffff;
+  }
+
+  /* Cream-backed Menu Categories section bound directly to exact colours */
+  .menu-cream-section {
+    background-color: #f6efe4;
+    color: #3b1d14;
+  }
+
+  .menu-cream-card {
+    background-color: #f6efe4;
+    border: 1.5px solid #916845;
+    box-shadow: 0 8px 24px -14px rgba(59, 29, 20, 0.2);
+  }
+
+  .menu-cream-muted {
+    color: #5c4a42;
+  }
+
+  .menu-cream-tab {
+    color: #5c4a42;
+    border-bottom: 2px solid transparent;
+  }
+
+  .menu-cream-tab:hover,
+  .menu-cream-tab:focus-visible {
+    color: #3b1d14;
+    border-bottom-color: rgba(145, 104, 69, 0.55);
+  }
+
+  .menu-cream-tab[aria-selected='true'] {
+    color: #3b1d14;
+    font-weight: 600;
+    border-bottom-color: #9c4e1b;
+  }
+
+  .menu-cream-tab:focus-visible {
+    outline: 2px solid #9c4e1b;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* Bulletproof deep navy banner for /menu header (resilient to Tailwind cache) */
+  .navy-banner {
+    background-color: var(--color-navy);
+    color: #ffffff;
+  }
+
+  /* Simple gallery poster frame */
+  .poster-frame {
+    background-color: var(--color-cream-soft);
+    border: 1.5px solid var(--color-wood);
+    border-radius: 8px;
+    box-shadow: 0 8px 22px -12px rgba(59, 29, 20, 0.22);
+  }
+
+  /* Dedicated footer styles bound directly to CSS variables (resilient to utility cache) */
+  .site-footer {
+    position: relative;
+    z-index: 10;
+    background-color: var(--color-slate);
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .site-footer h2,
+  .site-footer h3,
+  .site-footer .footer-heading {
+    color: #ffffff;
+  }
+
+  .site-footer a {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .site-footer a:hover,
+  .site-footer a:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .site-footer a:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .pb-footer-safe {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Sticky header frosted glass effect on scroll */
+  .header-solid {
+    background-color: #f6efe4;
+    border-bottom-color: rgba(145, 104, 69, 0.25);
+    box-shadow: none;
+  }
+
+  .header-frosted {
+    background-color: #f6efe4;
+    border-bottom-color: rgba(145, 104, 69, 0.35);
+    box-shadow: 0 8px 24px -10px rgba(59, 29, 20, 0.2);
+  }
+
+  @supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
+    .header-frosted {
+      background-color: rgba(246, 239, 228, 0.75);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+  }
+
+  /* 1. Soft looping steam wisps rising above the header cups icon (4s loop) */
+  @keyframes steamWisp {
+    0% {
+      opacity: 0;
+      transform: translateY(3px) scaleY(0.85);
+    }
+    25% {
+      opacity: 0.42;
+    }
+    70% {
+      opacity: 0.22;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-7px) scaleY(1.08);
+    }
+  }
+
+  .steam-wisp {
+    transform-origin: bottom center;
+    animation: steamWisp 4s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .steam-wisp-2 {
+    animation-delay: 1.35s;
+  }
+
+  .steam-wisp-3 {
+    animation-delay: 2.7s;
+  }
+
+  /* 2. Menu items crisp fade-in on tab switch (200ms, transform + opacity only) */
+  @keyframes menuItemsFade {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .menu-items-enter {
+    animation: menuItemsFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  /* Sliding underline indicator for menu category tabs (250ms transform only) */
+  .menu-tab-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 1px;
+    background-color: #9c4e1b;
+    border-radius: 999px;
+    transform-origin: left center;
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* 3. Tactile buttons: lift 2px on hover, press slightly on click (150ms) */
+  .btn-tactile,
+  a.bg-brick,
+  button.bg-brick,
+  a.bg-slate,
+  button.bg-slate,
+  a.bg-charcoal,
+  button.bg-charcoal,
+  a[class*='border-white'][class*='h-12'] {
+    transition-property: transform, opacity, background-color, border-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-tactile:hover,
+    a.bg-brick:hover,
+    button.bg-brick:hover,
+    a.bg-slate:hover,
+    button.bg-slate:hover,
+    a.bg-charcoal:hover,
+    button.bg-charcoal:hover,
+    a[class*='border-white'][class*='h-12']:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .btn-tactile:active,
+  a.bg-brick:active,
+  button.bg-brick:active,
+  a.bg-slate:active,
+  button.bg-slate:active,
+  a.bg-charcoal:active,
+  button.bg-charcoal:active,
+  a[class*='border-white'][class*='h-12']:active {
+    transform: translateY(1px) scale(0.985);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .steam-wisp {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .menu-items-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .menu-tab-indicator {
+    transition: none !important;
+  }
+  .btn-tactile:hover,
+  .btn-tactile:active,
+  a.bg-brick:hover,
+  a.bg-brick:active,
+  button.bg-brick:hover,
+  button.bg-brick:active,
+  a.bg-slate:hover,
+  a.bg-slate:active,
+  button.bg-slate:hover,
+  button.bg-slate:active,
+  a.bg-charcoal:hover,
+  a.bg-charcoal:active,
+  button.bg-charcoal:hover,
+  button.bg-charcoal:active,
+  a[class*='border-white'][class*='h-12']:hover,
+  a[class*='border-white'][class*='h-12']:active {
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
