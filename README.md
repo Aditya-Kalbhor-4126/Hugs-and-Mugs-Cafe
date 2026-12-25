@@ -1,42 +1,68 @@
-# Hugs & Mugs (Ulwe, Navi Mumbai) — Frontend Website
+# Hugs & Mugs Café ☕
 
-Built with **Vite + React + TypeScript + Tailwind CSS + Framer Motion** following the approved **Step 2 UI/UX Design Specification** (*European Corner Bistro Meets Warm Navi Mumbai Craft*).
+A modern, responsive café website for **Hugs & Mugs**, located in Ulwe, Navi Mumbai.
 
-## Quick Start
+> Pouring warmth in a cup since 2014.  
+> Visit us for a hug in every mug!
 
-Open a terminal inside this folder and run:
+## About the Project
+
+This project aims to create a welcoming digital experience for Hugs & Mugs Café, showcasing its atmosphere, menu, gallery and visitor information.
+
+## Tech Stack
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Framer Motion
+
+## Features
+
+- Responsive website design
+- Home page with an introductory hero section
+- Interactive menu with search and category filters
+- Café photo gallery
+- About section
+- Testimonials section
+- Location and contact information
+- Smooth animations and interactions
+
+## Getting Started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Aditya-Kalbhor-4126/Hugs-and-Mugs-Cafe.git
+```
+
+Navigate into the project:
+
+```bash
+cd Hugs-and-Mugs-Cafe
+```
+
+Install dependencies:
 
 ```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-For production build verification:
+## Project Status
 
-```bash
-npm run build
-npm run preview
-```
+Currently under development.
 
-## Project Architecture
+## Contributors
 
-- `/` (**Homepage**): Sticky navigation, full-bleed Hero, Asymmetrical *Our Space* About section, *House Favorites*, Deep Navy (`#1E2B3A`) interactive menu ledger preview, asymmetric Gallery mosaic + accessible Lightbox, *Verified Ulwe Google Reviews* (excludes cross-branch Kharghar review), performance-safe lazy Google Maps Visit section + Copy Address + Delivery links, Charcoal footer with subtle striped awning divider, and mobile 56px sticky quick-action bar.
-- `/menu` (**QR-Table-Ready Menu Page**): Fast, searchable, dietary-filterable HTML ledger (no PDF pinch-zooming!) with sticky category anchor pills.
+- Aditya Kalbhor
+- Project Partner
 
-## Single Source of Truth
+---
 
-All editable content, links, menu items, reviews, and photography slots live in **`src/data/cafeData.ts`**.
-
-## Pre-Launch Client Replacement Checklist
-
-1. **Official Logo:** Replace the temporary clinking-mugs SVG in `src/components/BrandLogo.tsx` with the client's official light & dark vector SVG logos.
-2. **Real Cafe Photography (`public/images/`):**
-   - Drop real compressed **WebP/AVIF** photos into `public/images/` (no AI-generated food photos!).
-   - Uncomment & update `src: '/images/...'` inside `HERO_MEDIA`, `MENU_ITEMS`, and `GALLERY_ITEMS` in `src/data/cafeData.ts`. Placeholder slot overlays automatically disappear when `src` is provided.
-   - Add `public/images/og-share.jpg` (`1200×630`) and wire `<meta property="og:image" content="/images/og-share.jpg" />` in `index.html`.
-3. **Complete Official Menu:** Replace `₹ TBD` prices, confirm `veg` / `nonveg` dietary tags, add dish descriptions, verify food categories, and add GST/tax footnote in `src/pages/MenuPage.tsx`.
-4. **Verified Links & Copy:**
-   - Replace `storyParagraphs[0]` in `src/data/cafeData.ts` with the owner's authentic 60–90 word story.
-   - Add exact **Instagram handle & URL**, **Zomato store URL**, and **Swiggy store URL**.
-   - Once the client confirms year-round `10:00 AM – 11:00 PM` hours (plus holiday policy), flip `hoursConfirmedByClient: true` in `src/data/cafeData.ts` to activate the live IST *Open Now* badge.
-   - Confirm exact wording preference for Raviraj Arora's verbatim Google review (`"whole"` typo).
+Made with ☕ for Hugs & Mugs Café.
