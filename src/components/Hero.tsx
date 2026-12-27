@@ -38,7 +38,7 @@ export default function Hero() {
           />
 
           {/* Subtle photo slot note (auto-hides once real photo `src` is provided) */}
-          {!HERO_MEDIA.desktop.src && (
+          {!('src' in HERO_MEDIA.desktop && HERO_MEDIA.desktop.src) && (
             <div
               aria-hidden="true"
               className="hidden sm:flex items-center gap-2 absolute top-6 right-8 lg:right-12 px-3 py-1.5 rounded-btn border border-white/50 bg-slate/80 backdrop-blur-sm text-[11px] font-medium tracking-[0.05em] text-white"
