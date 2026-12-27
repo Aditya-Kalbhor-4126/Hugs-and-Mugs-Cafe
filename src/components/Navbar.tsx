@@ -60,37 +60,6 @@ export default function Navbar() {
             aria-label={`${CAFE_INFO.name} Home`}
             className="relative shrink-0 inline-flex items-center rounded-[4px] transition-opacity duration-200 hover:opacity-85"
           >
-            {/* Subtle looping steam wisps rising above the header cups icon (logo untouched) */}
-            <svg
-              aria-hidden="true"
-              width="24"
-              height="14"
-              viewBox="0 0 24 14"
-              fill="none"
-              className="absolute -top-2 left-[1px] pointer-events-none overflow-visible"
-            >
-              <path
-                d="M7 13c-1.2-2.2 1.2-4.2 0-6.5-.8-1.5.2-2.8.8-3.8"
-                stroke="#5C4A42"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                className="steam-wisp"
-              />
-              <path
-                d="M12.5 13c-1.1-2.3 1.3-4.6 0-7-.7-1.4.2-2.6.9-3.6"
-                stroke="#5C4A42"
-                strokeWidth="1.15"
-                strokeLinecap="round"
-                className="steam-wisp steam-wisp-2"
-              />
-              <path
-                d="M18 13c-1-2 1.1-3.8 0-6-.6-1.3.1-2.5.7-3.4"
-                stroke="#5C4A42"
-                strokeWidth="1.1"
-                strokeLinecap="round"
-                className="steam-wisp steam-wisp-3"
-              />
-            </svg>
             <BrandLogo variant="dark" compact />
           </Link>
 

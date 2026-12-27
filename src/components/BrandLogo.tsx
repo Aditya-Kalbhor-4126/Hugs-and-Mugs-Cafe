@@ -27,6 +27,7 @@ export default function BrandLogo({ variant = 'dark', compact = false }: BrandLo
         className="shrink-0"
       >
         <g
+          className="brand-cup-breathe"
           stroke={strokeColor}
           strokeWidth="1.75"
           strokeLinecap="round"
@@ -38,14 +39,17 @@ export default function BrandLogo({ variant = 'dark', compact = false }: BrandLo
           {/* Right cup */}
           <path d="M22 17h7.5v6.5a3.75 3.75 0 0 1-7.5 0V17Z" transform="rotate(10 26 21)" />
           <path d="M29.5 19H31a1.6 1.6 0 0 1 0 3.2h-1.5" transform="rotate(10 26 21)" />
-          {/* Saucer / base line */}
-          <path d="M5 29h26" stroke={accentColor} strokeWidth="1.5" />
-          {/* Gentle steam */}
-          <path
-            d="M15.5 11.5c0-1.5 1-2.2 1-3.5M20.5 11.5c0-1.5 1-2.2 1-3.5"
-            stroke={accentColor}
-            strokeWidth="1.4"
-          />
+        </g>
+        <path d="M5 29h26" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" />
+        <g
+          fill="none"
+          stroke={accentColor}
+          strokeLinecap="round"
+          className="brand-steam"
+        >
+          <path d="M11.5 15c-1.2-1.6 1-2.7.1-4.3-.6-1.1-.2-2.3.6-3.2" />
+          <path d="M17.7 14.5c-1.1-1.6 1.1-2.9.1-4.5-.7-1.2-.2-2.5.7-3.5" />
+          <path d="M24 15c-1.2-1.6 1-2.7.1-4.3-.6-1.1-.2-2.3.6-3.2" />
         </g>
       </svg>
 
