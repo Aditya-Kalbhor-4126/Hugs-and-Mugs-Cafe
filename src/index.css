@@ -64,7 +64,7 @@
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Accessible visible keyboard focus */
@@ -233,36 +233,57 @@
     }
   }
 
-  /* 1. Soft looping steam wisps rising above the header cups icon (4s loop) */
-  @keyframes steamWisp {
+  /* A restrained lift keeps the cups alive without shifting the logo box. */
+  @keyframes brandCupBreathe {
+    0% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-0.45px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes brandSteamRise {
     0% {
       opacity: 0;
-      transform: translateY(3px) scaleY(0.85);
+      transform: translate(0, 1px) scaleY(0.92);
     }
-    25% {
-      opacity: 0.42;
+    18% {
+      opacity: 0.48;
     }
-    70% {
-      opacity: 0.22;
+    66% {
+      opacity: 0.3;
     }
     100% {
       opacity: 0;
-      transform: translateY(-7px) scaleY(1.08);
+      transform: translate(0.7px, -4px) scaleY(1.06);
     }
   }
 
-  .steam-wisp {
-    transform-origin: bottom center;
-    animation: steamWisp 4s ease-in-out infinite;
-    will-change: transform, opacity;
+  .brand-cup-breathe {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: brandCupBreathe 6.8s ease-in-out infinite;
   }
 
-  .steam-wisp-2 {
-    animation-delay: 1.35s;
+  .brand-steam path {
+    stroke-width: 1.15;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: brandSteamRise 4.6s cubic-bezier(0.42, 0, 0.58, 1) infinite both;
   }
 
-  .steam-wisp-3 {
-    animation-delay: 2.7s;
+  .brand-steam path:nth-child(2) {
+    animation-duration: 4.9s;
+    animation-delay: -1.7s;
+  }
+
+  .brand-steam path:nth-child(3) {
+    animation-duration: 4.3s;
+    animation-delay: -3.1s;
   }
 
   /* 2. Menu items crisp fade-in on tab switch (200ms, transform + opacity only) */
@@ -352,9 +373,13 @@
   html {
     scroll-behavior: auto !important;
   }
-  .steam-wisp {
+  .brand-cup-breathe,
+  .brand-steam path {
     animation: none !important;
-    opacity: 0 !important;
+  }
+  .brand-steam path {
+    opacity: 0.42 !important;
+    transform: none !important;
   }
   .menu-items-enter {
     animation: none !important;
