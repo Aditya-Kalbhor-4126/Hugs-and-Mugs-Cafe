@@ -1,265 +1,118 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, Search, X } from 'lucide-react';
-import {
-  CAFE_INFO,
-  MENU_CATEGORIES,
-  MENU_ITEMS,
-  getWhatsAppUrl,
-} from '../data/cafeData';
-import DietaryMark from '../components/DietaryMark';
+import { MENU_CATEGORIES, MENU_ITEMS } from '../data/cafeData';
 
-type DietFilter = 'all' | 'veg' | 'nonveg';
+const STARS = [
+  { word: 'BBQ', name: 'BBQ Paneer / Chicken Pizza', line: 'Bell pepper, BBQ sauce, thin crust', price: '₹339 · 10″ ₹439', img: '/images/bbq-pizza.jpeg', bg: '#7a2e1d' },
+  { word: 'PASTA', name: 'Arrabiata Pasta', line: 'Red sauce, penne, macaroni or spaghetti', price: 'Veg ₹355 · Chicken ₹395', img: '/images/red-sauce-pasta.jpeg', bg: '#8f1f2c' },
+  { word: 'SHAKE', name: 'Lotus Biscoff Freakshake', line: 'Thick, chocolatey, loaded with Biscoff', price: '', img: '/images/biscoff-shake.png', bg: '#8a5a17' },
+];
 
-/**
- * Dedicated QR-code-ready `/menu` page.
- * Styled with a Deep Navy panelled header and wooden-framed Slate chalkboard
- * category headings with large, easy-to-read cream/coffee typography.
- */
+// Name|price|mark (v veg, n non-veg, b both). A trailing * on the name means bestseller.
+const FOOD: [string, string, string][] = [
+  ['Soups', '', 'Tomato Basil Garlic|289|v;Cream of Mushroom|309|v;Broccoli and Almond|339|v;Cream Chicken and Coriander|339|n'],
+  ['Salads', 'Veg / chicken. Dressings: Italian, orange mustard, tahina yoghurt, mint vinaigrette, garlic basil (not for Caesar)', 'Caesar|309 / 339|b;Roasted Chicken|359|n;Mexican|329 / 359|b;Lebanese Hummus (Falafel / Chicken)|359|b;Farm Fresh|329 / 359|b;Exotic Veggie|329 / 359|b;Egg White and Chicken*|359|n;Grilled Chicken and Avocado|409|n'],
+  ['Wraps', 'Served with a small portion of fries', 'Egg Wrap*|255|n;Mexican Wrap (Veg / Chicken)|265 / 285|b;Butter Paneer / Chicken Roll|285|b;Paneer / Chicken Tikka Roll|285|b;Peri Peri Hummus Paneer / Chicken|285|b'],
+  ['Fries', 'Dips: peri peri or mustard 60, cheese sauce 85', 'Classic|169|v;Peri Peri|219|v;Cheesy|249|v;Chicken Keema Cheesy|329|n;Potato Wedges|219|v;Peri Peri Wedges|259|v'],
+  ['Munchies', '', 'Onion Rings|269|v;Hash Brown (6 pcs)|269|v;Garlic Bread with Cheese|239|v;Cheese Chilli Toast|239|v;Potato Cheese Balls|309|v;Stir Fry Veggies|329|v;Stir Dry Mushroom|329|v;Mozzarella Cheese Sticks|359|v;Chicken Popcorn|339|n;Breaded Chicken Sticks|359|n;Fish and Chips|389|n'],
+  ['Nachos', '', 'Classic*|309|v;Grilled Chicken|359|n;Chicken Keema|359|n;Butter Chicken|359|n'],
+  ['Pizza', 'Thin crust, 8″ / 10″', 'Margherita|300 / 400|v;Garden Special|319 / 419|v;Pesto and Sundried Tomato|339 / 439|v;Italian Veg / Chicken|339 / 439|b;Exotic Veg*|339 / 439|v;Spicy Garlic Paneer / Chicken|339 / 439|b;Tandoori Paneer / Chicken|339 / 439|b;Pesto Paneer / Chicken|339 / 439|b;BBQ Paneer / Chicken|339 / 439|b;Butter Paneer / Chicken|359 / 459|b;Meat Mania|359 / 459|n;Peri Peri Paneer / Chicken|359 / 459|b'],
+  ['Pasta', 'Veg / chicken. Penne, macaroni or spaghetti; whole wheat penne 80', 'Arrabiata|355 / 395|b;Alfredo*|355 / 395|b;Mix Sauce|355 / 395|b;Pesto|355 / 395|b;Chicken and Mushroom White Sauce|395|n;Spaghetti Aglio e Olio|355 / 395|b;Mac and Cheese|385 / 425|b;Butter Paneer / Chicken Mac and Cheese|425|b;Baked Lasagna|425|b'],
+  ['Risotto', 'Veg / chicken', 'Creamy Mushroom|430 / 460|b;Sun Dried Tomato|430 / 460|b;Pesto|430 / 460|b'],
+  ['Mains & Steaks', '', 'All Veggies|409|v;Stroganoff Chicken|429|n;Steaks (Paneer / Chicken / Fish)*|389 / 389 / 489|b;Parmesan Chicken|450|n;Thai Curry (Veg / Chicken)|425 / 450|b;Buddha Bowl (Paneer / Chicken / Fish)|450 / 450 / 550|b'],
+  ['Italian Platters', 'Cheese sauce, 6 garlic bread, salad, sautéed veg, fries', 'Paneer Platter|495|v;Chicken Platter|495|n'],
+  ['Veg Sizzlers', 'With vegetables and salad. Choose rice or pasta, sauce and potato', 'Potato and Cottage Cheese|595|v;Mushroom and Cheese|595|v;Shashlik Paneer|615|v;Pesto Paneer|615|v;Paneer Tikka|615|v;Peri Peri Paneer|615|v;Cajun Paneer|615|v;Exotic Vegetable|615|v'],
+  ['Add ons', 'Availability varies by section', 'Veggies, paneer or cheese|85|v;Chicken, sausage or salami|85|n;Boiled egg|85|n;Parmesan cheese|99|v;Garlic bread (2 pcs)|80|v;Herb garlic or Mexican rice|150|v'],
+];
+
+const DRINKS: [string, string, string][] = MENU_CATEGORIES.filter((c) => c.group !== 'food').map((c) => [
+  c.label,
+  '',
+  MENU_ITEMS.filter((i) => i.categoryId === c.id)
+    .map((i) => `${i.name}|${i.priceLabel.includes('TBD') ? '' : i.priceLabel.replace('₹', '')}|${i.dietary === 'veg' ? 'v' : i.dietary === 'nonveg' ? 'n' : ''}`)
+    .join(';'),
+]);
+const ALL = [...FOOD, ...DRINKS].filter((s) => s[2]);
+
+const CSS = `
+.mp{background:#f8f0e6;color:#3b1f16;min-height:100vh}
+.stage{color:#fff;transition:background .7s;overflow:hidden;position:relative;padding:96px 20px 28px;text-align:center}
+.word{position:absolute;inset:100px 0 auto;font:700 27vw/1 Georgia,serif;opacity:.1;animation:in .8s both}
+.plate{position:relative;width:min(70vw,340px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:8px solid #fff3;box-shadow:0 30px 50px #0007;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both,float 4s .8s ease-in-out infinite}
+.bit{position:absolute;width:18px;height:18px;border-radius:5px;background:#fff3;animation:float 5s ease-in-out infinite}
+.txt{position:relative;animation:in .6s .15s both}.txt h2{font:600 clamp(26px,5vw,44px) Georgia,serif;margin:18px 0 4px}
+.pick{display:flex;gap:12px;justify-content:center;margin-top:18px}.pick button{width:52px;height:52px;border-radius:50%;background-size:cover;opacity:.6}.pick button[aria-pressed=true]{opacity:1;outline:3px solid #fff;outline-offset:2px}
+.tabs{position:sticky;top:62px;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px 20px;background:#f8f0e6}
+.tabs button{white-space:nowrap;padding:8px 16px;border-radius:99px;border:1px solid #9c4f1c}.tabs button[aria-pressed=true]{background:#9c4f1c;color:#fff}
+.list{max-width:720px;margin:auto;padding:16px 20px 120px}.list h3{font:600 34px Georgia,serif}
+.row{display:flex;align-items:baseline;gap:8px;padding:11px 0;animation:in .45s both}.row i{flex:1;border-bottom:2px dotted #3b1f1640}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}.v{background:#2e7d32}.n{background:#c62828}.b{background:linear-gradient(90deg,#2e7d32 50%,#c62828 50%)}
+.tag{font-size:12px;color:#9c4f1c;font-style:italic}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-40deg)}}
+@keyframes float{50%{translate:0 -12px;rotate:2deg}}
+@media(prefers-reduced-motion:reduce){.mp *{animation:none!important}}`;
+
 export default function MenuPage() {
-  const [query, setQuery] = useState('');
-  const [dietFilter, setDietFilter] = useState<DietFilter>('all');
+  const [star, setStar] = useState(0);
+  const [tab, setTab] = useState(0);
+  const s = STARS[star];
+  const [title, note, items] = ALL[tab];
 
-  const filteredByCategory = useMemo(() => {
-    const q = query.trim().toLowerCase();
-
-    return MENU_CATEGORIES.map((category) => {
-      const items = MENU_ITEMS.filter((item) => {
-        if (item.categoryId !== category.id) return false;
-        if (dietFilter !== 'all' && item.dietary !== dietFilter) return false;
-        if (!q) return true;
-        return (
-          item.name.toLowerCase().includes(q) ||
-          category.label.toLowerCase().includes(q) ||
-          (item.description?.toLowerCase().includes(q) ?? false)
-        );
-      });
-      return { category, items };
-    }).filter((group) => group.items.length > 0);
-  }, [query, dietFilter]);
-
-  const totalMatches = filteredByCategory.reduce(
-    (sum, group) => sum + group.items.length,
-    0
-  );
-
-  const waMenuHref = getWhatsAppUrl(
-    'Hi Hugs & Mugs! I have a question about an item / allergens on your menu.'
-  );
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setTimeout(() => setStar((star + 1) % STARS.length), 4500);
+    return () => clearTimeout(t);
+  }, [star]);
 
   return (
-    <div className="bg-cream min-h-screen pt-[62px] md:pt-[74px]">
-      {/* Deep Navy Panelled Page Header */}
-      <section className="navy-banner bg-navy text-white py-10 md:py-14 border-b border-wood/40">
-        <div className="max-w-container mx-auto px-5 md:px-8 lg:px-12">
-          <div className="navy-panel-frame rounded-card p-6 sm:p-8 lg:p-10">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-white/90 hover:text-white mb-5 transition-colors duration-200"
-            >
-              <ArrowLeft className="w-4 h-4" strokeWidth={1.7} />
-              Back to Home
-            </Link>
-
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white mb-2.5">
-              {CAFE_INFO.name} · Sector 9, Ulwe
-            </p>
-            <h1 className="font-display font-medium text-[36px] md:text-[50px] leading-[1.08] tracking-[-0.025em] text-white">
-              Full Cafe Menu
-            </h1>
-            <p className="mt-3 text-[15.5px] text-white/90 max-w-[620px] leading-relaxed">
-              Beverage headings reflect the verified overhead boards at the cafe.
-              Items marked <span className="text-white font-semibold">₹ TBD</span> and
-              neutral dietary dots are placeholders awaiting the client&apos;s official
-              menu spreadsheet.
-            </p>
+    <div className="mp">
+      <style>{CSS}</style>
+      <section className="stage" style={{ background: s.bg }}>
+        <Link to="/" style={{ position: 'absolute', top: 76, left: 20, zIndex: 1 }}>Back to home</Link>
+        {[12, 24, 78, 88].map((x, i) => (
+          <span key={x} className="bit" style={{ left: `${x}%`, top: `${25 + (i % 2) * 35}%`, animationDelay: `${i}s` }} />
+        ))}
+        <div key={star}>
+          <div className="word" aria-hidden="true">{s.word}</div>
+          <img className="plate" src={s.img} alt={s.name} />
+          <div className="txt">
+            <h2>{s.name}</h2>
+            <p>{s.line}</p>
+            <strong>{s.price}</strong>
           </div>
+        </div>
+        <div className="pick">
+          {STARS.map((d, i) => (
+            <button key={d.name} aria-label={d.name} aria-pressed={i === star} onClick={() => setStar(i)} style={{ backgroundImage: `url(${d.img})` }} />
+          ))}
         </div>
       </section>
 
-      {/* Sticky Search, Dietary Filter & Category Rail */}
-      <div className="sticky top-[62px] md:top-[74px] z-30 bg-cream-soft/95 backdrop-blur-md border-b border-wood/30 shadow-header">
-        <div className="max-w-container mx-auto px-5 md:px-8 lg:px-12 py-3.5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-[440px]">
-              <Search
-                className="w-4 h-4 text-coffee-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                strokeWidth={1.75}
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search coffee, pasta, pizza, shakes..."
-                aria-label="Search menu items"
-                className="w-full h-11 pl-10 pr-10 rounded-btn bg-cream border border-wood/45 text-[14.5px] text-coffee placeholder:text-coffee-muted/75 focus:border-brick focus:outline-none transition-colors duration-200"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-coffee-muted hover:text-coffee transition-colors duration-150"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+      <nav className="tabs">
+        {ALL.map(([label], i) => (
+          <button key={label} aria-pressed={i === tab} onClick={() => setTab(i)}>{label}</button>
+        ))}
+      </nav>
 
-            {/* Veg / Non-Veg Toggle Pills */}
-            <div
-              role="group"
-              aria-label="Filter by dietary preference"
-              className="flex items-center gap-2"
-            >
-              {(
-                [
-                  { id: 'all', label: 'All' },
-                  { id: 'veg', label: 'Veg' },
-                  { id: 'nonveg', label: 'Non-Veg' },
-                ] as const
-              ).map((option) => {
-                const active = dietFilter === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setDietFilter(option.id)}
-                    aria-pressed={active}
-                    className={`h-9 px-3.5 rounded-btn text-[13px] font-semibold border inline-flex items-center gap-1.5 active:scale-[0.97] transition-all duration-150 ${
-                      active
-                        ? 'bg-slate text-cream border-slate'
-                        : 'bg-cream text-coffee border-wood/45 hover:border-brick hover:text-brick'
-                    }`}
-                  >
-                    {option.id === 'veg' && <DietaryMark type="veg" />}
-                    {option.id === 'nonveg' && <DietaryMark type="nonveg" />}
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Scrollable Category Anchors */}
-          <nav
-            aria-label="Menu categories"
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
-          >
-            {MENU_CATEGORIES.map((category) => (
-              <a
-                key={category.id}
-                href={`#${category.id}`}
-                className="px-3.5 py-1.5 rounded-btn bg-cream border border-wood/40 text-[13px] font-medium text-coffee hover:border-brick hover:text-brick active:scale-[0.98] whitespace-nowrap transition-all duration-150"
-              >
-                {category.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </div>
-
-      {/* Menu Content with Wooden-Framed Chalkboard Headings */}
-      <div className="max-w-container mx-auto px-5 md:px-8 lg:px-12 py-12 md:py-16">
-        {totalMatches === 0 ? (
-          <div className="bg-cream-soft border border-wood/40 rounded-card p-10 text-center max-w-[520px] mx-auto shadow-warm">
-            <p className="font-display text-[24px] text-coffee">No matching items</p>
-            <p className="text-[14.5px] text-coffee-muted mt-2">
-              Try clearing your search or switching back to &ldquo;All&rdquo;.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setDietFilter('all');
-              }}
-              className="mt-5 h-11 px-6 rounded-btn bg-brick text-cream text-[14px] font-semibold hover:bg-brick-hover active:scale-[0.98] transition-all duration-200"
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-16">
-            {filteredByCategory.map(({ category, items }) => (
-              <section
-                key={category.id}
-                id={category.id}
-                style={{ scrollMarginTop: '196px' }}
-              >
-                {/* Wooden-framed dark chalkboard category heading */}
-                <div className="chalkboard-heading px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-[26px] md:text-[32px] font-medium text-white tracking-[-0.015em]">
-                    {category.label}
-                  </h2>
-                </div>
-
-                {category.note && (
-                  <p className="mt-3.5 text-[13.5px] text-coffee-muted italic">
-                    {category.note}
-                  </p>
-                )}
-
-                {/* Large, easy-to-read item rows (no unconfirmed veg markers or internal source labels) */}
-                <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
-                  {items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-start justify-between gap-4 pb-5 border-b border-dotted border-wood/55"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-[18px] font-semibold text-coffee leading-snug">
-                            {item.name}
-                          </h3>
-                          {item.badge && (
-                            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] px-2 py-0.5 rounded-[4px] bg-brick text-white">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                        {item.description && (
-                          <p className="text-[14px] text-coffee-muted mt-1 leading-relaxed">
-                            {item.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <span className="text-[16px] font-semibold text-coffee tabular-nums-lining shrink-0 mt-0.5">
-                        {item.priceLabel}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-
-        {/* Bottom Utility Strip */}
-        <div className="mt-16 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-cream-soft border border-wood/45 rounded-card p-6 md:p-8 shadow-warm">
-          <div>
-            <p className="font-display text-[24px] font-medium text-coffee">
-              Allergens, Jain options, or group orders?
-            </p>
-            <p className="text-[14.5px] text-coffee-muted mt-1">
-              Message the cafe directly on WhatsApp or visit us in Sector 9, Ulwe.
-              <span className="block text-[13px] mt-1">
-                [Add official GST / service-charge footnote once confirmed.]
+      <section className="list" key={title}>
+        <h3>{title}</h3>
+        <p>{note}</p>
+        {items.split(';').map((row, i) => {
+          const [name, price, mark] = row.split('|');
+          return (
+            <div className="row" key={name} style={{ animationDelay: `${i * 45}ms` }}>
+              <span className={`dot ${mark}`} aria-label={mark === 'v' ? 'Veg' : mark === 'n' ? 'Non-veg' : 'Veg or non-veg'} />
+              <span>
+                {name.replace('*', '')} {name.endsWith('*') && <span className="tag">bestseller</span>}
               </span>
-            </p>
-          </div>
-          <a
-            href={waMenuHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-12 px-6 rounded-btn bg-brick text-cream hover:bg-brick-hover active:scale-[0.98] inline-flex items-center justify-center gap-2 text-[14.5px] font-semibold shrink-0 shadow-warm transition-all duration-200"
-          >
-            <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
-            Ask on WhatsApp
-          </a>
-        </div>
-      </div>
+              <i />
+              <b>{price && `₹${price}`}</b>
+            </div>
+          );
+        })}
+        <p className="tag">5% GST applicable</p>
+      </section>
     </div>
   );
 }
