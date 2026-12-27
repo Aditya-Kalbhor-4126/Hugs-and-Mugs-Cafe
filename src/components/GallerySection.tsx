@@ -64,7 +64,7 @@ export default function GallerySection() {
 
         {/* Simple Poster-Style Framed Gallery (inspired by framed posters on the brick wall) */}
         <div className="grid grid-cols-2 lg:grid-cols-12 gap-4 md:gap-5">
-          {GALLERY_ITEMS.map((item, idx) => {
+          {GALLERY_ITEMS.slice(0, 5).map((item, idx) => {
             const colSpan =
               idx === 0
                 ? 'col-span-1 lg:col-span-4 lg:row-span-2'
@@ -94,7 +94,11 @@ export default function GallerySection() {
                 aria-label={`Open gallery image: ${item.caption}`}
               >
                 <div className="relative rounded-[4px] overflow-hidden w-full flex-1">
-                  <MediaSlot media={item.media} className={`w-full ${aspectClass}`} />
+                  <MediaSlot
+                    media={item.media}
+                    className={`w-full ${aspectClass}`}
+                    objectPosition={item.id === 'gal-stoneware' ? 'center 45%' : undefined}
+                  />
                   <div className="absolute inset-x-0 bottom-0 p-3 md:p-4 bg-gradient-to-t from-slate/90 via-slate/45 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-cream/85">
                       {item.category}
@@ -107,6 +111,17 @@ export default function GallerySection() {
               </button>
             );
           })}
+          <div className="col-span-2 lg:col-span-12 min-w-0">
+            <div className="poster-frame p-2">
+              <img
+                src="/images/hugs-and-mugs-drinks-banner.jpg"
+                alt="Five Hugs & Mugs Café cold drinks in a horizontal banner"
+                loading="lazy"
+                decoding="async"
+                className="block aspect-[21/5] w-full object-contain"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -155,6 +170,9 @@ export default function GallerySection() {
                 <MediaSlot
                   media={activeItem.media}
                   className="aspect-[16/10] w-full max-h-[70vh] rounded-[4px]"
+                  objectPosition={
+                    activeItem.id === 'gal-stoneware' ? 'center 45%' : undefined
+                  }
                 />
               </div>
               <div className="w-full flex items-center justify-between gap-4 text-white">

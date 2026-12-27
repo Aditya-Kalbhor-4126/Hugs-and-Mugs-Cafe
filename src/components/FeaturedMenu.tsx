@@ -42,7 +42,19 @@ export default function FeaturedMenu() {
               className="group shrink-0 w-[82vw] sm:w-[60vw] md:w-auto snap-start bg-cream-soft border border-wood/40 rounded-card overflow-hidden shadow-warm transition-all duration-200 hover:border-wood hover:-translate-y-0.5 flex flex-col"
             >
               {item.media && (
-                <MediaSlot media={item.media} className="aspect-[4/3] w-full" />
+                <MediaSlot
+                  media={item.media}
+                  className="aspect-[4/3] w-full"
+                  objectPosition={
+                    item.id === 'biscoff-freakshake'
+                      ? 'center 40%'
+                      : item.id === 'bbq-pizza'
+                        ? 'center 32%'
+                        : item.id === 'red-sauce-pasta'
+                          ? 'center 30%'
+                          : undefined
+                  }
+                />
               )}
 
               <div className="p-5 md:p-6 flex flex-col flex-1">
