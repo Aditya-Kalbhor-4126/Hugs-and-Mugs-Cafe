@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -12,9 +12,74 @@ import { ArrowRight, Navigation, Star } from 'lucide-react';
 import { CAFE_INFO, HERO_MEDIA, getWhatsAppUrl } from '../data/cafeData';
 import CloudLayer from './CloudLayer';
 
+const DESKTOP_QUERY = '(min-width: 768px)';
+
+function subscribeToDesktopBreakpoint(onChange: () => void) {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+function getIsDesktop() {
+  return window.matchMedia(DESKTOP_QUERY).matches;
+}
+
+function subscribeToViewport(onChange: () => void) {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+}
+
+function getViewportSnapshot() {
+  return `${window.innerWidth}:${window.innerHeight}`;
+}
+
+function clamp(value: number) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function easeRange(value: number, start: number, end: number) {
+  const t = clamp((value - start) / (end - start));
+  return t * t * (3 - 2 * t);
+}
+
+function interpolate(value: number, stops: number[], values: number[]) {
+  if (value <= stops[0]) return values[0];
+  for (let index = 1; index < stops.length; index += 1) {
+    if (value <= stops[index]) {
+      const amount = (value - stops[index - 1]) / (stops[index] - stops[index - 1]);
+      return values[index - 1] + (values[index] - values[index - 1]) * amount;
+    }
+  }
+  return values[values.length - 1];
+}
+
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const isDesktop = useSyncExternalStore(
+    subscribeToDesktopBreakpoint,
+    getIsDesktop,
+    () => false
+  );
+  const viewportSnapshot = useSyncExternalStore(
+    subscribeToViewport,
+    getViewportSnapshot,
+    () => '1440:900'
+  );
+  const [viewportWidth, viewportHeight] = viewportSnapshot.split(':').map(Number);
+  const isLandscape = viewportWidth > viewportHeight;
+  const currentIntroEnd = isDesktop ? 0.5 : 3 / 7;
+  const sceneHeight = Math.max(1, viewportHeight - (isDesktop ? 74 : 62));
+  const photoFrameWidth = Math.max(viewportWidth, viewportHeight * 1.5);
+  const photoFrameHeight = photoFrameWidth / 1.5;
+  const doorwayWidthAtZoom = photoFrameWidth * 0.076 * 2.2;
+  const doorwayHeightAtZoom = photoFrameHeight * 0.2827 * 2.2;
+  const wideDoorwayInsets = [
+    (Math.max(0, (sceneHeight - doorwayHeightAtZoom) / 2) / sceneHeight) * 100,
+    (Math.max(0, (viewportWidth - doorwayWidthAtZoom) / 2) / viewportWidth) * 100,
+    (Math.max(0, (sceneHeight - doorwayHeightAtZoom) / 2) / sceneHeight) * 100,
+    (Math.max(0, (viewportWidth - doorwayWidthAtZoom) / 2) / viewportWidth) * 100,
+  ];
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
@@ -25,62 +90,145 @@ export default function Hero() {
     damping: 24,
     restDelta: 0.001,
   });
+  const introProgress = useTransform(progress, (value) => clamp(value / currentIntroEnd));
+  const getSequenceProgress = (value: number) =>
+    clamp((value - currentIntroEnd) / (1 - currentIntroEnd));
 
-  const photoScale = useTransform(
-    progress,
-    [0, 0.5, 0.8, 1],
-    reducedMotion ? [1, 1, 1, 1] : [1, 1, 1.2, 1.2]
+  const photoScale = useTransform(progress, (value) => {
+    const intro = clamp(value / currentIntroEnd);
+    if (reducedMotion) return 1;
+    if (value <= currentIntroEnd) {
+      return interpolate(intro, [0, 0.5, 0.8, 1], [1, 1, 1.2, 1.2]);
+    }
+    return 1.2 + easeRange(getSequenceProgress(value), 0.05, 0.38);
+  });
+  const photoX = useTransform(progress, (value) => {
+    if (reducedMotion || value <= currentIntroEnd) return '0%';
+    return `${-21 * easeRange(getSequenceProgress(value), 0.05, 0.38)}%`;
+  });
+  const photoY = useTransform(progress, (value) => {
+    if (reducedMotion || value <= currentIntroEnd) return '0%';
+    return `${-10.5 * easeRange(getSequenceProgress(value), 0.05, 0.38)}%`;
+  });
+  const overlayOpacity = useTransform(progress, (value) => {
+    if (reducedMotion) return 0.82;
+    const introOpacity = interpolate(
+      clamp(value / currentIntroEnd),
+      [0, 0.2, 0.5, 0.8, 1],
+      [0, 0.02, 0.12, 0.82, 0.82]
+    );
+    const fade = value <= currentIntroEnd ? 1 : 1 - easeRange(getSequenceProgress(value), 0, 0.12);
+    return introOpacity * fade;
+  });
+  const creamCoverOpacity = useTransform(progress, (value) => {
+    if (reducedMotion) return 0;
+    return interpolate(clamp(value / currentIntroEnd), [0.1, 0.45], [1, 0]);
+  });
+  const earlyOpacity = useTransform(progress, (value) => {
+    if (reducedMotion) return 0;
+    return interpolate(
+      clamp(value / currentIntroEnd),
+      [0, 0.16, 0.2, 0.27],
+      [1, 1, 0.5, 0]
+    );
+  });
+  const earlyVisibility = useTransform(progress, (value) =>
+    reducedMotion || value / currentIntroEnd >= 0.27 ? 'hidden' : 'visible'
   );
-  const overlayOpacity = useTransform(
-    progress,
-    [0, 0.2, 0.5, 0.8, 1],
-    reducedMotion ? [0.82, 0.82, 0.82, 0.82, 0.82] : [0, 0.02, 0.12, 0.82, 0.82]
+  const skipOpacity = useTransform(progress, (value) =>
+    reducedMotion
+      ? 1
+      : interpolate(clamp(value / currentIntroEnd), [0, 0.1, 0.15], [0, 0, 1])
   );
-  const creamCoverOpacity = useTransform(
-    progress,
-    [0, 0.1, 0.45],
-    reducedMotion ? [0, 0, 0] : [1, 1, 0]
+  const skipVisibility = useTransform(progress, (value) =>
+    reducedMotion || value / currentIntroEnd >= 0.1 ? 'visible' : 'hidden'
   );
-  const earlyOpacity = useTransform(
-    progress,
-    [0, 0.16, 0.2, 0.27],
-    reducedMotion ? [0, 0, 0, 0] : [1, 1, 0.5, 0]
+  const mainCopyOpacity = useTransform(progress, (value) => {
+    if (reducedMotion) return 1;
+    const introOpacity = interpolate(
+      clamp(value / currentIntroEnd),
+      [0.48, 0.56, 0.8, 0.88],
+      [0, 1, 1, 1]
+    );
+    const fade = value <= currentIntroEnd ? 1 : 1 - easeRange(getSequenceProgress(value), 0, 0.12);
+    return introOpacity * fade;
+  });
+  const mainCopyVisibility = useTransform(progress, (value) =>
+    reducedMotion || value / currentIntroEnd >= 0.49 ? 'visible' : 'hidden'
   );
-  const earlyVisibility = useTransform(
-    progress,
-    [0, 0.25, 0.27],
-    reducedMotion ? ['hidden', 'hidden', 'hidden'] : ['visible', 'visible', 'hidden']
+  const actionsOpacity = useTransform(progress, (value) => {
+    if (reducedMotion) return 1;
+    const introOpacity = interpolate(
+      clamp(value / currentIntroEnd),
+      [0.78, 0.9, 1],
+      [0, 1, 1]
+    );
+    const fade = value <= currentIntroEnd ? 1 : 1 - easeRange(getSequenceProgress(value), 0, 0.12);
+    return introOpacity * fade;
+  });
+  const actionsVisibility = useTransform(progress, (value) => {
+    if (reducedMotion) return 'visible';
+    const isRevealed = value / currentIntroEnd >= 0.79;
+    const isFadingOut = value > currentIntroEnd && getSequenceProgress(value) >= 0.12;
+    return isRevealed && !isFadingOut ? 'visible' : 'hidden';
+  });
+
+  const leftDoorRotation = useTransform(progress, (value) =>
+    reducedMotion ? 0 : 98 * easeRange(getSequenceProgress(value), 0.24, 0.52)
   );
-  const skipOpacity = useTransform(
-    progress,
-    [0, 0.1, 0.15],
-    reducedMotion ? [1, 1, 1] : [0, 0, 1]
+  const rightDoorRotation = useTransform(progress, (value) =>
+    reducedMotion ? 0 : -98 * easeRange(getSequenceProgress(value), 0.27, 0.55)
   );
-  const skipVisibility = useTransform(
-    progress,
-    [0, 0.1],
-    reducedMotion ? ['visible', 'visible'] : ['hidden', 'visible']
+  const leftDoorShade = useTransform(progress, (value) =>
+    reducedMotion ? 0 : 0.28 * easeRange(getSequenceProgress(value), 0.24, 0.64)
   );
-  const mainCopyOpacity = useTransform(
-    progress,
-    [0.48, 0.56, 0.8, 0.88],
-    reducedMotion ? [1, 1, 1, 1] : [0, 1, 1, 1]
+  const rightDoorShade = useTransform(progress, (value) =>
+    reducedMotion ? 0 : 0.28 * easeRange(getSequenceProgress(value), 0.27, 0.67)
   );
-  const mainCopyVisibility = useTransform(
-    progress,
-    [0.48, 0.5],
-    reducedMotion ? ['visible', 'visible'] : ['hidden', 'visible']
+  const doorEdgeOpacity = useTransform(progress, (value) =>
+    reducedMotion ? 0 : 0.82 * easeRange(getSequenceProgress(value), 0.2, 0.48)
   );
-  const actionsOpacity = useTransform(
-    progress,
-    [0.78, 0.9, 1],
-    reducedMotion ? [1, 1, 1] : [0, 1, 1]
+  const warmSpillOpacity = useTransform(progress, (value) => {
+    if (reducedMotion) return 0;
+    const open = easeRange(getSequenceProgress(value), 0.2, 0.62);
+    const leave = 1 - easeRange(getSequenceProgress(value), 0.68, 0.8);
+    return open * leave * 0.72;
+  });
+  const facadeOpacity = useTransform(progress, (value) =>
+    reducedMotion ? 1 : 1 - easeRange(getSequenceProgress(value), 0.68, 0.79)
   );
-  const actionsVisibility = useTransform(
-    progress,
-    [0.78, 0.8],
-    reducedMotion ? ['visible', 'visible'] : ['hidden', 'visible']
+  const interiorClip = useTransform(progress, () => {
+    return reducedMotion
+      ? 'inset(46.33% 25.24% 25.4% 67.16%)'
+      : 'inset(46.05% 25.04% 25.12% 66.96%)';
+  });
+  const doorwayInteriorOpacity = useTransform(progress, (value) =>
+    reducedMotion || value <= currentIntroEnd
+      ? 0
+      : easeRange(getSequenceProgress(value), 0, 0.04) *
+        (1 - easeRange(getSequenceProgress(value), 0.68, 0.79))
   );
+  const interiorWideOpacity = useTransform(progress, (value) =>
+    reducedMotion ? 0 : easeRange(getSequenceProgress(value), 0.68, 0.79)
+  );
+  const interiorWideClip = useTransform(progress, (value) => {
+    const reveal = reducedMotion ? 0 : easeRange(getSequenceProgress(value), 0.68, 0.94);
+    const [top, right, bottom, left] = wideDoorwayInsets.map((inset) => inset * (1 - reveal));
+    return `inset(${top}% ${right}% ${bottom}% ${left}%)`;
+  });
+  const interiorWideScale = useTransform(progress, (value) =>
+    reducedMotion ? 1 : 1.15 - 0.15 * easeRange(getSequenceProgress(value), 0.68, 0.94)
+  );
+  const interiorWidePan = useTransform(progress, (value) => {
+    if (reducedMotion) return '0%';
+    const pan = easeRange(getSequenceProgress(value), 0.68, 0.94);
+    return isLandscape ? `${3 - 6 * pan}%` : `${20 - 40 * pan}%`;
+  });
+  const interiorStep = useTransform(progress, (value) => {
+    if (reducedMotion) return 0;
+    const sequence = getSequenceProgress(value);
+    return -4 * easeRange(sequence, 0.68, 0.78) + 4 * easeRange(sequence, 0.83, 0.93);
+  });
 
   const waHref = getWhatsAppUrl(
     "Hi Hugs & Mugs! I'd like to reserve a table at the Sector 9, Ulwe cafe."
@@ -94,7 +242,7 @@ export default function Hero() {
         className={`relative bg-cream ${
           reducedMotion
             ? 'min-h-[calc(100svh-62px)] md:min-h-[calc(100svh-74px)]'
-            : 'h-[220svh] md:h-[300svh]'
+            : 'h-[380svh] md:h-[500svh]'
         }`}
       >
         <div
@@ -104,20 +252,139 @@ export default function Hero() {
               : 'sticky top-[62px] md:top-[74px] h-[calc(100svh-62px)] md:h-[calc(100svh-74px)]'
           }`}
         >
-          {/* The source stays full-frame on phones so both the sign and doors remain visible. */}
-          <motion.img
-            src={HERO_MEDIA.desktop.src}
-            alt={HERO_MEDIA.desktop.alt}
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-contain lg:object-cover"
-            style={{
-              objectPosition: '50% 20%',
-              scale: photoScale,
-              transformOrigin: '68% 60%',
-            }}
-          />
+          <div className="absolute inset-0 overflow-hidden">
+            <div
+              className={
+                reducedMotion
+                  ? 'absolute inset-0'
+                  : 'absolute left-1/2 top-1/2 aspect-[3/2] w-[max(100vw,150svh)] -translate-x-1/2 -translate-y-1/2'
+              }
+            >
+              <motion.div
+                className="relative h-full w-full"
+                style={{
+                  scale: photoScale,
+                  x: photoX,
+                  y: photoY,
+                  opacity: facadeOpacity,
+                  transformOrigin: '71% 60.5%',
+                }}
+              >
+                <img
+                  src={HERO_MEDIA.desktop.src}
+                  alt={HERO_MEDIA.desktop.alt}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  className={`absolute inset-0 h-full w-full ${
+                    reducedMotion ? 'object-contain lg:object-cover' : 'object-cover'
+                  }`}
+                  style={{ objectPosition: '50% 20%' }}
+                />
+
+                {!reducedMotion && (
+                  <>
+                    <motion.img
+                      src="/images/gallery-interior.jpeg"
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      decoding="async"
+                      className="absolute inset-0 z-[1] h-full w-full object-cover"
+                      style={{
+                        clipPath: interiorClip,
+                        opacity: doorwayInteriorOpacity,
+                      }}
+                    />
+
+                    <motion.div
+                      aria-hidden="true"
+                      className="absolute z-[2]"
+                      style={{
+                        left: '61%',
+                        top: '40%',
+                        width: '21%',
+                        height: '44%',
+                        opacity: warmSpillOpacity,
+                        background:
+                          'radial-gradient(ellipse, rgba(245,190,118,0.72) 0%, rgba(218,161,88,0.34) 42%, rgba(218,161,88,0) 75%)',
+                      }}
+                    />
+
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 z-[3]"
+                      style={{ perspective: '1100px', transformStyle: 'preserve-3d' }}
+                    >
+                      <motion.div
+                        className="absolute z-[1]"
+                        style={{
+                          left: '67.16%',
+                          top: '46.33%',
+                          width: 'calc(3.6% + 2px)',
+                          height: '28.27%',
+                          rotateY: leftDoorRotation,
+                          transformOrigin: 'left center',
+                          transformStyle: 'preserve-3d',
+                        }}
+                      >
+                        <img
+                          src="/images/door-left.webp"
+                          alt=""
+                          draggable={false}
+                          loading="eager"
+                          decoding="async"
+                          className="absolute inset-0 h-full w-full object-fill"
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-black/35"
+                          style={{ opacity: leftDoorShade }}
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          className="absolute right-0 top-0 h-full w-[2px] bg-gradient-to-l from-black/70 via-amber/40 to-white/25"
+                          style={{ opacity: doorEdgeOpacity }}
+                        />
+                      </motion.div>
+
+                      <motion.div
+                        className="absolute z-[1]"
+                        style={{
+                          left: 'calc(70.76% - 2px)',
+                          top: '46.67%',
+                          width: 'calc(4% + 2px)',
+                          height: '27.93%',
+                          rotateY: rightDoorRotation,
+                          transformOrigin: 'right center',
+                          transformStyle: 'preserve-3d',
+                        }}
+                      >
+                        <img
+                          src="/images/door-right.webp"
+                          alt=""
+                          draggable={false}
+                          loading="eager"
+                          decoding="async"
+                          className="absolute inset-0 h-full w-full object-fill"
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-black/35"
+                          style={{ opacity: rightDoorShade }}
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          className="absolute left-0 top-0 h-full w-[2px] bg-gradient-to-r from-black/70 via-amber/40 to-white/25"
+                          style={{ opacity: doorEdgeOpacity }}
+                        />
+                      </motion.div>
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            </div>
+          </div>
 
           {/* Darkens gradually as the camera moves toward the entrance. */}
           <motion.div
@@ -138,10 +405,31 @@ export default function Hero() {
                 className="absolute inset-0 z-[1] bg-[#F6EFE4] opacity-100"
                 style={{ opacity: creamCoverOpacity }}
               />
-              <CloudLayer progress={progress} kind="mist" isActive={introInView} />
-              <CloudLayer progress={progress} kind="left" isActive={introInView} />
-              <CloudLayer progress={progress} kind="right" isActive={introInView} />
+              <CloudLayer progress={introProgress} kind="mist" isActive={introInView} />
+              <CloudLayer progress={introProgress} kind="left" isActive={introInView} />
+              <CloudLayer progress={introProgress} kind="right" isActive={introInView} />
             </>
+          )}
+
+          {!reducedMotion && (
+            <motion.div
+              aria-hidden="true"
+              className="absolute inset-0 z-[5] flex items-center justify-center overflow-hidden"
+              style={{ clipPath: interiorWideClip, opacity: interiorWideOpacity }}
+            >
+              <motion.img
+                src="/images/gallery-interior.jpeg"
+                alt=""
+                loading="eager"
+                decoding="async"
+                className="h-full min-w-full w-auto max-w-none object-cover lg:w-full"
+                style={{
+                  scale: interiorWideScale,
+                  x: interiorWidePan,
+                  y: interiorStep,
+                }}
+              />
+            </motion.div>
           )}
 
           {!reducedMotion && (
