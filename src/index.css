@@ -646,6 +646,224 @@
   .featured-mobile-art .dish-float-image { animation: none !important; }
 }
 
+/* Scroll-controlled About scene. */
+.about-scroll-section {
+  position: relative;
+  background: var(--color-cream);
+  color: var(--color-coffee);
+  padding: 56px 20px 64px;
+}
+
+.about-scroll-view { width: 100%; }
+.about-scroll-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+}
+
+.about-photo-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 470px;
+  overflow: visible;
+}
+
+.about-main-frame-slot {
+  position: relative;
+  z-index: 2;
+  width: min(45svh, 42vw, 420px);
+  height: min(56svh, 460px);
+  aspect-ratio: 4 / 5;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.about-unrolling-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.about-carpet-roll {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: clamp(17px, 2.5vh, 25px);
+  left: 0;
+  border: 1px solid rgba(73, 50, 32, 0.72);
+  border-radius: 45%;
+  background: linear-gradient(90deg, #4a362a 0%, #b18a62 20%, #e0c39b 44%, #856143 67%, #392a22 100%);
+  box-shadow: 5px 5px 10px rgba(42, 27, 18, 0.34), inset 3px 0 5px rgba(255, 241, 213, 0.35), inset -4px 0 5px rgba(39, 25, 17, 0.48);
+  transform-origin: center;
+}
+
+.about-carpet-roll-track {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.about-hanging-group {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  width: min(45svh, 42vw, 420px);
+  margin-top: 0;
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+
+.about-hanging-idle { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0%; }
+.about-hanging-idle.is-idling { animation: aboutIdleSway 5.6s ease-in-out infinite; }
+
+.about-rope-art {
+  display: block;
+  width: 100%;
+  height: clamp(28px, 7svh, 50px);
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.about-scroll-frame-small {
+  width: min(26svh, 190px, 30vw);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+}
+
+.about-scroll-copy {
+  align-self: center;
+  width: min(100%, 580px);
+  min-width: 0;
+}
+
+.about-typed-block { position: relative; }
+.about-scroll-reserve { visibility: hidden; }
+.about-typed-overlay { position: absolute; inset: 0; }
+.about-copy-heading {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(25px, 3vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.about-story-block { margin-top: 20px; }
+.about-copy-story {
+  margin: 0;
+  color: var(--color-coffee-muted);
+  font-size: clamp(13px, 1.2vw, 15.5px);
+  line-height: 1.7;
+}
+
+.about-feature-area {
+  position: relative;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-wood-hairline);
+}
+
+.about-feature-reserve,
+.about-scroll-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 20px);
+}
+
+.about-feature-overlay { position: absolute; inset: 18px 0 0; }
+.about-scroll-feature { position: relative; min-width: 0; }
+.about-scroll-typed-feature { position: absolute; inset: 0; }
+.about-scroll-feature p { margin: 0; }
+.about-scroll-feature-title { color: var(--color-coffee); font-size: 14.5px; font-weight: 600; }
+.about-scroll-feature-detail { margin-top: 4px !important; color: var(--color-coffee-muted); font-size: 13px; line-height: 1.35; }
+.about-typing-cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--color-brick);
+  animation: aboutCursorBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes aboutCursorBlink { to { opacity: 0; } }
+@keyframes aboutIdleSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(0.55deg); }
+}
+
+.about-mobile-view { display: flex; flex-direction: column; width: min(100%, 640px); margin: 0 auto; }
+.about-mobile-main { width: min(100%, 460px); aspect-ratio: 4 / 5; overflow: hidden; }
+.about-mobile-hanging { display: flex; flex-direction: column; align-items: center; width: min(100%, 460px); margin: 8px auto 28px; transform-origin: 50% 0%; }
+.about-mobile-hanging .about-rope-art { width: min(58vw, 300px); height: 42px; }
+.about-mobile-hanging > div { width: min(38vw, 190px); aspect-ratio: 1; }
+.about-mobile-copy { margin-top: 10px; }
+
+@media (min-width: 768px) {
+  .about-scroll-section { min-height: 300vh; padding: 0; }
+  .about-scroll-section.is-scroll-controlled { height: 300vh; z-index: 24; overflow: visible; }
+  .about-scroll-view { position: relative; }
+  .about-scroll-section.is-scroll-controlled .about-scroll-view {
+    position: sticky;
+    z-index: 25;
+    top: 74px;
+    display: flex;
+    align-items: center;
+    height: calc(100svh - 74px);
+    overflow: visible;
+  }
+  .about-scroll-visual {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(22px, 4vw, 58px);
+    height: 100%;
+    padding: 14px clamp(24px, 5vw, 72px);
+  }
+  .about-photo-stage { min-height: 0; height: 100%; }
+  .about-scroll-copy { width: 100%; }
+  .about-copy-heading { font-size: clamp(25px, 2.8vw, 39px); }
+  .about-feature-area { margin-top: 20px; padding-top: 15px; }
+  .about-feature-overlay { top: 15px; }
+  .about-scroll-section:not(.is-scroll-controlled) { min-height: 0; padding: 44px 20px; }
+  .about-scroll-section:not(.is-scroll-controlled) .about-scroll-view { display: flex; align-items: center; min-height: 560px; }
+}
+
+@media (max-height: 820px) and (min-width: 768px) {
+  .about-scroll-visual { padding-top: 4px; padding-bottom: 4px; }
+  .about-main-frame-slot { width: min(44svh, 42vw, 390px); height: min(54svh, 380px); }
+  .about-hanging-group { width: min(44svh, 42vw, 390px); }
+  .about-scroll-frame-small { width: min(24svh, 170px, 30vw); }
+  .about-rope-art { height: min(6svh, 42px); }
+  .about-scroll-copy { transform: scale(0.94); transform-origin: left center; }
+}
+
+@media (max-width: 767px) {
+  .about-scroll-section { min-height: 0; padding: 56px 20px 64px; }
+  .about-scroll-view { display: none; }
+}
+
+@media (min-width: 768px) {
+  .about-mobile-view { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-typing-cursor { animation: none; opacity: 1; }
+  .about-hanging-idle.is-idling { animation: none; }
+}
+
 /* Motion and swipe treatment scoped to the verified reviews section. */
 .review-card {
   position: relative;
@@ -725,6 +943,20 @@
     animation: none !important;
   }
   .review-card:hover { box-shadow: 0 10px 26px -12px rgba(59, 29, 20, 0.2); }
+}
+
+/* About photo frames keep their hover lift and shadow contained to this section. */
+.about-photo-frame { position: relative; z-index: 1; }
+.about-photo-frame:hover { z-index: 3; box-shadow: 0 18px 34px -13px rgba(59, 29, 20, 0.3); }
+.about-photo-inset { z-index: 2; }
+
+@media (max-width: 639px) {
+  .about-photo-pair { padding-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-photo-frame,
+  .about-photo-frame img { animation: none !important; }
 }
 
 /* Revised single-dish desktop sequence. */

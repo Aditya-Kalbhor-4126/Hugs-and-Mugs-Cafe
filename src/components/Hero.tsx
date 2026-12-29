@@ -24,15 +24,6 @@ function getIsDesktop() {
   return window.matchMedia(DESKTOP_QUERY).matches;
 }
 
-function subscribeToViewport(onChange: () => void) {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
-}
-
-function getViewportSnapshot() {
-  return `${window.innerWidth}:${window.innerHeight}`;
-}
-
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
 }
@@ -61,25 +52,7 @@ export default function Hero() {
     getIsDesktop,
     () => false
   );
-  const viewportSnapshot = useSyncExternalStore(
-    subscribeToViewport,
-    getViewportSnapshot,
-    () => '1440:900'
-  );
-  const [viewportWidth, viewportHeight] = viewportSnapshot.split(':').map(Number);
-  const isLandscape = viewportWidth > viewportHeight;
   const currentIntroEnd = isDesktop ? 0.5 : 3 / 7;
-  const sceneHeight = Math.max(1, viewportHeight - (isDesktop ? 74 : 62));
-  const photoFrameWidth = Math.max(viewportWidth, viewportHeight * 1.5);
-  const photoFrameHeight = photoFrameWidth / 1.5;
-  const doorwayWidthAtZoom = photoFrameWidth * 0.076 * 2.2;
-  const doorwayHeightAtZoom = photoFrameHeight * 0.2827 * 2.2;
-  const wideDoorwayInsets = [
-    (Math.max(0, (sceneHeight - doorwayHeightAtZoom) / 2) / sceneHeight) * 100,
-    (Math.max(0, (viewportWidth - doorwayWidthAtZoom) / 2) / viewportWidth) * 100,
-    (Math.max(0, (sceneHeight - doorwayHeightAtZoom) / 2) / sceneHeight) * 100,
-    (Math.max(0, (viewportWidth - doorwayWidthAtZoom) / 2) / viewportWidth) * 100,
-  ];
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
@@ -174,29 +147,26 @@ export default function Hero() {
   });
 
   const leftDoorRotation = useTransform(progress, (value) =>
-    reducedMotion ? 0 : 98 * easeRange(getSequenceProgress(value), 0.24, 0.52)
+    reducedMotion ? 0 : 98 * easeRange(getSequenceProgress(value), 0.24, 0.92)
   );
   const rightDoorRotation = useTransform(progress, (value) =>
-    reducedMotion ? 0 : -98 * easeRange(getSequenceProgress(value), 0.27, 0.55)
+    reducedMotion ? 0 : -98 * easeRange(getSequenceProgress(value), 0.27, 0.94)
   );
   const leftDoorShade = useTransform(progress, (value) =>
-    reducedMotion ? 0 : 0.28 * easeRange(getSequenceProgress(value), 0.24, 0.64)
+    reducedMotion ? 0 : 0.28 * easeRange(getSequenceProgress(value), 0.24, 0.95)
   );
   const rightDoorShade = useTransform(progress, (value) =>
-    reducedMotion ? 0 : 0.28 * easeRange(getSequenceProgress(value), 0.27, 0.67)
+    reducedMotion ? 0 : 0.28 * easeRange(getSequenceProgress(value), 0.27, 0.97)
   );
   const doorEdgeOpacity = useTransform(progress, (value) =>
-    reducedMotion ? 0 : 0.82 * easeRange(getSequenceProgress(value), 0.2, 0.48)
+    reducedMotion ? 0 : 0.82 * easeRange(getSequenceProgress(value), 0.2, 0.9)
   );
   const warmSpillOpacity = useTransform(progress, (value) => {
     if (reducedMotion) return 0;
-    const open = easeRange(getSequenceProgress(value), 0.2, 0.62);
-    const leave = 1 - easeRange(getSequenceProgress(value), 0.68, 0.8);
-    return open * leave * 0.72;
+    const open = easeRange(getSequenceProgress(value), 0.2, 0.9);
+    return open * 0.72;
   });
-  const facadeOpacity = useTransform(progress, (value) =>
-    reducedMotion ? 1 : 1 - easeRange(getSequenceProgress(value), 0.68, 0.79)
-  );
+  const facadeOpacity = useTransform(progress, () => 1);
   const interiorClip = useTransform(progress, () => {
     return reducedMotion
       ? 'inset(46.33% 25.24% 25.4% 67.16%)'
@@ -205,31 +175,8 @@ export default function Hero() {
   const doorwayInteriorOpacity = useTransform(progress, (value) =>
     reducedMotion || value <= currentIntroEnd
       ? 0
-      : easeRange(getSequenceProgress(value), 0, 0.04) *
-        (1 - easeRange(getSequenceProgress(value), 0.68, 0.79))
+      : easeRange(getSequenceProgress(value), 0, 0.04)
   );
-  const interiorWideOpacity = useTransform(progress, (value) =>
-    reducedMotion ? 0 : easeRange(getSequenceProgress(value), 0.68, 0.79)
-  );
-  const interiorWideClip = useTransform(progress, (value) => {
-    const reveal = reducedMotion ? 0 : easeRange(getSequenceProgress(value), 0.68, 0.94);
-    const [top, right, bottom, left] = wideDoorwayInsets.map((inset) => inset * (1 - reveal));
-    return `inset(${top}% ${right}% ${bottom}% ${left}%)`;
-  });
-  const interiorWideScale = useTransform(progress, (value) =>
-    reducedMotion ? 1 : 1.15 - 0.15 * easeRange(getSequenceProgress(value), 0.68, 0.94)
-  );
-  const interiorWidePan = useTransform(progress, (value) => {
-    if (reducedMotion) return '0%';
-    const pan = easeRange(getSequenceProgress(value), 0.68, 0.94);
-    return isLandscape ? `${3 - 6 * pan}%` : `${20 - 40 * pan}%`;
-  });
-  const interiorStep = useTransform(progress, (value) => {
-    if (reducedMotion) return 0;
-    const sequence = getSequenceProgress(value);
-    return -4 * easeRange(sequence, 0.68, 0.78) + 4 * easeRange(sequence, 0.83, 0.93);
-  });
-
   const waHref = getWhatsAppUrl(
     "Hi Hugs & Mugs! I'd like to reserve a table at the Sector 9, Ulwe cafe."
   );
@@ -409,27 +356,6 @@ export default function Hero() {
               <CloudLayer progress={introProgress} kind="left" isActive={introInView} />
               <CloudLayer progress={introProgress} kind="right" isActive={introInView} />
             </>
-          )}
-
-          {!reducedMotion && (
-            <motion.div
-              aria-hidden="true"
-              className="absolute inset-0 z-[5] flex items-center justify-center overflow-hidden"
-              style={{ clipPath: interiorWideClip, opacity: interiorWideOpacity }}
-            >
-              <motion.img
-                src="/images/gallery-interior.jpeg"
-                alt=""
-                loading="eager"
-                decoding="async"
-                className="h-full min-w-full w-auto max-w-none object-cover lg:w-full"
-                style={{
-                  scale: interiorWideScale,
-                  x: interiorWidePan,
-                  y: interiorStep,
-                }}
-              />
-            </motion.div>
           )}
 
           {!reducedMotion && (
